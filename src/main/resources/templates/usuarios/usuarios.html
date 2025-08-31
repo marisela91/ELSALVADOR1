@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <title>Gestión de Usuarios</title>
+  <style>
+    body {
+        background-color: #ffe4e1; /* Rosa pastel */
+        font-family: Arial, sans-serif;
+        margin: 20px;
+    }
+    h2 { color: #333; }
+    label { font-weight: bold; }
+    input, select {
+        padding: 8px;
+        width: 300px;
+        margin-bottom: 15px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+    }
+    .boton {
+        background-color: black;
+        color: white;
+        padding: 8px 16px;
+        margin: 5px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+    }
+    .boton:hover { opacity: 0.8; }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 25px;
+    }
+    th, td {
+        border: 1px solid #999;
+        padding: 8px;
+        text-align: left;
+    }
+    .cuadro-info {
+        background-color: white;
+        border: 2px solid #444;
+        border-radius: 8px;
+        padding: 15px;
+        margin-top: 20px;
+        box-shadow: 2px 2px 8px rgba(0,0,0,0.2);
+        width: 350px;
+    }
+    .cuadro-info h4 { margin-top: 0; color: #444; }
+  </style>
+</head>
+<body>
+<h2 th:text="${usuario.usuarioID} != null ? 'Editar Usuario' : 'Crear Usuario'"></h2>
+
+<form th:action="@{/usuarios/guardar}" th:object="${usuario}" method="post">
+  <input type="hidden" th:field="*{usuarioID}" />
+
+  <label>Alias:</label><br/>
+  <input type="text" th:field="*{alias}" placeholder="Ingrese alias"/><br/>
+
+  <label>Email:</label><br/>
+  <input type="email" th:field="*{email}" placeholder="Ingrese email"/><br/>
+
+  <label>Clave:</label><br/>
+  <input type="password" th:field="*{clave}" placeholder="Ingrese clave"/><br/>
+
+  <!-- Campo para seleccionar el rol -->
+  <label>Rol:</label><br/>
+  <select name="rolID">
+    <option value="1">Soporte Técnico</option>
+    <option value="2">Jefe Técnico</option>
+    <option value="3">Profesional</option>
+    <option value="4">Cliente</option>
+  </select><br/><br/>
+
+  <button type="submit" class="boton"
+          th:text="${usuario.usuarioID} != null ? 'Actualizar' : 'Guardar'"></button>
+</form>
+
+<!-- Cuadro con el último usuario guardado -->
+<div th:if="${usuarioGuardado != null}" class="cuadro-info">
+  <h4>Usuario guardado correctamente</h4>
+  <p><strong>ID:</strong> <span th:text="${usuarioGuardado.usuarioID}"></span></p>
+  <p><strong>Alias:</strong> <span th:text="${usuarioGuardado.alias}"></span></p>
+  <p><strong>Email:</strong> <span th:text="${usuarioGuardado.email}"></span></p>
+</div>
+
+<!-- Tabla de usuarios -->
+<h2>Lista de Usuarios</h2>
+<table>
+  <thead>
+  <tr>
+    <th>ID</th>
+    <th>Alias</th>
+    <th>Email</th>
+    <th>Acciones</th>
+  </tr>
+  </thead>
+  <tbody>
+  <tr th:each="u : ${usuarios}">
+    <td th:text="${u.usuarioID}"></td>
+    <td th:text="${u.alias}"></td>
+    <td th:text="${u.email}"></td>
+    <td>
+      <a th:href="@{'/usuarios/editar/' + ${u.usuarioID}}" class="boton">Editar</a>
+      <a th:href="@{'/usuarios/eliminar/' + ${u.usuarioID}}" class="boton"
+         onclick="return confirm('¿Seguro que deseas eliminar este usuario?')">Eliminar</a>
+    </td>
+  </tr>
+  </tbody>
+</table>
+</body>
+</html>
