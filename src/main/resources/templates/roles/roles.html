@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <title>Gestión de Roles</title>
+  <style>
+    body {
+        background-color: #ffe4e1;
+        font-family: Arial, sans-serif;
+        margin: 20px;
+    }
+    h2 { color: #333; }
+    label { font-weight: bold; }
+    input {
+        padding: 8px;
+        width: 300px;
+        margin-bottom: 15px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+    }
+    .boton {
+        background-color: black;
+        color: white;
+        padding: 8px 16px;
+        margin: 5px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+    }
+    .boton:hover { opacity: 0.8; }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 25px;
+    }
+    th, td {
+        border: 1px solid #999;
+        padding: 8px;
+        text-align: left;
+    }
+    .cuadro-info {
+        background-color: white;
+        border: 2px solid #444;
+        border-radius: 8px;
+        padding: 15px;
+        margin-top: 20px;
+        box-shadow: 2px 2px 8px rgba(0,0,0,0.2);
+        width: 350px;
+    }
+    .cuadro-info h4 { margin-top: 0; color: #444; }
+  </style>
+</head>
+<body>
+<h2 th:text="${rol.rolID} != null ? 'Editar Rol' : 'Crear Rol'"></h2>
+
+<form th:action="@{/roles/guardar}" th:object="${rol}" method="post">
+  <input type="hidden" th:field="*{rolID}" />
+
+  <label>Nombre del Rol:</label><br/>
+  <input type="text" th:field="*{nombreRol}" placeholder="Ingrese nombre del rol"/><br/>
+
+  <button type="submit" class="boton"
+          th:text="${rol.rolID} != null ? 'Actualizar' : 'Guardar'"></button>
+</form>
+
+<div th:if="${rolGuardado != null}" class="cuadro-info">
+  <h4>Rol guardado correctamente</h4>
+  <p><strong>ID:</strong> <span th:text="${rolGuardado.rolID}"></span></p>
+  <p><strong>Nombre:</strong> <span th:text="${rolGuardado.nombreRol}"></span></p>
+</div>
+
+<h2>Lista de Roles</h2>
+<table>
+  <thead>
+  <tr>
+    <th>ID</th>
+    <th>Nombre del Rol</th>
+    <th>Acciones</th>
+  </tr>
+  </thead>
+  <tbody>
+  <tr th:each="r : ${roles}">
+    <td th:text="${r.rolID}"></td>
+    <td th:text="${r.nombreRol}"></td>
+    <td>
+      <a th:href="@{'/roles/editar/' + ${r.rolID}}" class="boton">Editar</a>
+      <a th:href="@{'/roles/eliminar/' + ${r.rolID}}" class="boton"
+         onclick="return confirm('¿Seguro que deseas eliminar este rol?')">Eliminar</a>
+    </td>
+  </tr>
+  </tbody>
+</table>
+</body>
+</html>

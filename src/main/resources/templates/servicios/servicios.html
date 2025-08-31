@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Gestión de Servicios</title>
+    <style>
+        body {
+            background-color: #ffe4e1;
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        h2 { color: #333; }
+        label { font-weight: bold; }
+        input, textarea {
+            padding: 8px;
+            width: 300px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        textarea {
+            height: 80px;
+            resize: none;
+        }
+        .boton {
+            background-color: black;
+            color: white;
+            padding: 8px 16px;
+            margin: 5px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .boton:hover { opacity: 0.8; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 25px;
+        }
+        th, td {
+            border: 1px solid #999;
+            padding: 8px;
+            text-align: left;
+        }
+        .cuadro-info {
+            background-color: white;
+            border: 2px solid #444;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 20px;
+            box-shadow: 2px 2px 8px rgba(0,0,0,0.2);
+            width: 350px;
+        }
+        .cuadro-info h4 { margin-top: 0; color: #444; }
+    </style>
+</head>
+<body>
+<h2 th:text="${servicio.servicioID} != null ? 'Editar Servicio' : 'Crear Servicio'"></h2>
+
+<form th:action="@{/servicios/guardar}" th:object="${servicio}" method="post">
+    <input type="hidden" th:field="*{servicioID}" />
+
+    <label>Nombre del Servicio:</label><br/>
+    <input type="text" th:field="*{nombreServicio}" placeholder="Ingrese nombre del servicio"/><br/>
+
+    <label>Descripción:</label><br/>
+    <textarea th:field="*{descripcion}" placeholder="Ingrese una breve descripción"></textarea><br/>
+
+    <button type="submit" class="boton"
+            th:text="${servicio.servicioID} != null ? 'Actualizar' : 'Guardar'"></button>
+</form>
+
+<div th:if="${servicioGuardado != null}" class="cuadro-info">
+    <h4>Servicio guardado correctamente</h4>
+    <p><strong>ID:</strong> <span th:text="${servicioGuardado.servicioID}"></span></p>
+    <p><strong>Nombre:</strong> <span th:text="${servicioGuardado.nombreServicio}"></span></p>
+    <p><strong>Descripción:</strong> <span th:text="${servicioGuardado.descripcion}"></span></p>
+</div>
+
+<h2>Lista de Servicios</h2>
+<table>
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Nombre del Servicio</th>
+        <th>Descripción</th>
+        <th>Acciones</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="s : ${servicios}">
+        <td th:text="${s.servicioID}"></td>
+        <td th:text="${s.nombreServicio}"></td>
+        <td th:text="${s.descripcion}"></td>
+        <td>
+            <a th:href="@{'/servicios/editar/' + ${s.servicioID}}" class="boton">Editar</a>
+            <a th:href="@{'/servicios/eliminar/' + ${s.servicioID}}" class="boton"
+               onclick="return confirm('¿Seguro que deseas eliminar este servicio?')">Eliminar</a>
+        </td>
+    </tr>
+    </tbody>
+</table>
+</body>
+</html>
