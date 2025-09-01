@@ -20,12 +20,10 @@ public class DatabaseWebSecurity {
     public UserDetailsManager customUsers(DataSource dataSource) {
         JdbcUserDetailsManager users = new JdbcUserDetailsManager(dataSource);
 
-        // Consulta para obtener usuario y clave
         users.setUsersByUsernameQuery(
                 "SELECT email, clave, 1 as enabled FROM Usuario WHERE email = ?"
         );
 
-        // Consulta para obtener roles del usuario
         users.setAuthoritiesByUsernameQuery(
                 "SELECT u.email, r.NombreRol " +
                         "FROM UsuarioRol ur " +
@@ -40,34 +38,36 @@ public class DatabaseWebSecurity {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http.authorizeHttpRequests(authorize -> authorize
-                // Archivos estáticos libres
+                // Archivos estáticos
                 .requestMatchers("/assets/**", "/css/**", "/js/**").permitAll()
 
                 // Páginas públicas
-                .requestMatchers("/", "/privacy", "/terms", "/registro").permitAll()
+                .requestMatchers("/", "/privacy", "/terms", "/registro", "/login").permitAll()
 
-                // Rutas abiertas para pruebas (sin login)
+                // Formularios abiertos para pruebas
                 .requestMatchers("/usuarios/**").permitAll()
                 .requestMatchers("/roles/**").permitAll()
                 .requestMatchers("/servicios/**").permitAll()
+                .requestMatchers("/profesionales/**").permitAll()
+                .requestMatchers("/clientes/**").permitAll()
 
-                // Rutas protegidas por rol (cuando quieras activar seguridad)
+                // Panel admin protegido
                 .requestMatchers("/admin/**").hasAuthority("admin")
-                .requestMatchers("/profesionales/**").hasAnyAuthority("admin", "profesional")
-                .requestMatchers("/clientes/**").hasAnyAuthority("admin", "cliente")
 
-                // Todo lo demás requiere autenticación
+                // Todo lo demás requiere login
                 .anyRequest().authenticated()
         );
 
-        // Configuración del login
         http.formLogin(form -> form
                 .loginPage("/login")
+                .defaultSuccessUrl("/admin/panel", true)
                 .permitAll()
         );
 
-        // Logout accesible a todos
-        http.logout(logout -> logout.permitAll());
+        http.logout(logout -> logout
+                .logoutSuccessUrl("/")
+                .permitAll()
+        );
 
         return http.build();
     }

@@ -24,7 +24,6 @@ public class ChatService implements IChatService {
 
         return chatRepository.findAll();
     }
-
     public Chat crearOEditar(Chat chat) {
 
         return chatRepository.save(chat);
